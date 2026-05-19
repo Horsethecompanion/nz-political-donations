@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NZ Political Donations — Who's Funding Our Parties?</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #252836;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --national: #1e40af;
+            --labour: #dc2626;
+            --act: #f59e0b;
+            --greens: #16a34a;
+            --nzf: #7c3aed;
+            --border: #ffffff0f;
+            --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; padding: 1.5rem 1rem; line-height: 1.5; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, var(--national), var(--act)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.4rem; }
+        .tagline { color: var(--muted); font-size: 0.9rem; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+        .data-note { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1.1rem; margin-bottom: 1.5rem; font-size: 0.78rem; color: var(--muted); border-left: 3px solid var(--act); }
+        .data-note strong { color: var(--text); }
+
+        .year-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+        .year-tab { padding: 8px 16px; background: var(--surface); border: 2px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+        .year-tab.active { background: var(--national); border-color: var(--national); color: white; }
+        .year-tab:hover { border-color: var(--muted); color: var(--text); }
+
+        /* Main chart */
+        .chart-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.3rem; margin-bottom: 1.5rem; }
+        .chart-section h2 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 1.2rem; }
+        .party-row { display: flex; align-items: center; margin-bottom: 1.1rem; gap: 10px; }
+        .party-label { width: 90px; flex-shrink: 0; }
+        .party-label .name { font-size: 0.85rem; font-weight: 700; }
+        .party-label .total { font-size: 0.7rem; color: var(--muted); }
+        .bar-track { flex: 1; height: 32px; position: relative; background: var(--surface2); border-radius: 8px; overflow: hidden; display: flex; }
+        .bar-segment { height: 100%; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; color: white; min-width: 30px; }
+        .bar-segment.large { background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+        .bar-segment.mid { background: linear-gradient(90deg, #6366f1, #818cf8); }
+        .bar-segment.small { background: linear-gradient(90deg, #a855f7, #c084fc); }
+        .bar-segment:hover { filter: brightness(1.1); }
+        .bar-value { width: 130px; flex-shrink: 0; font-size: 0.72rem; text-align: right; padding-right: 4px; }
+
+        .legend { display: flex; gap: 20px; margin-top: 1.2rem; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); }
+        .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+        /* Stats row */
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; text-align: center; }
+        .stat-card .num { font-size: 1.8rem; font-weight: 900; color: var(--text); }
+        .stat-card .num.red { color: var(--labour); }
+        .stat-card .num.blue { color: var(--national); }
+        .stat-card .num.purple { color: var(--act); }
+        .stat-card .label { font-size: 0.72rem; color: var(--muted); margin-top: 0.25rem; }
+
+        /* Key donors table */
+        .donors-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.3rem; margin-bottom: 1.5rem; }
+        .donors-section h2 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 1rem; }
+        .donor-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        .donor-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .donor-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); }
+        .donor-table tr:last-child td { border-bottom: none; }
+        .donor-table .party-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; color: white; }
+        .donor-table .amount { font-weight: 800; color: var(--text); text-align: right; }
+
+        /* Methodology */
+        .methodology { font-size: 0.72rem; color: var(--muted); margin-top: 1.5rem; line-height: 1.6; }
+        .methodology strong { color: var(--text); }
+
+        @media (max-width: 600px) {
+            .party-label { width: 60px; }
+            .bar-value { width: 90px; font-size: 0.65rem; }
+            .party-label .name { font-size: 0.72rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Who's Funding NZ's Political Parties?</h1>
+        <p class="tagline">New Zealand's political donation disclosure rules hide most funding behind thresholds. This tool shows what we know — and what's deliberately kept in the dark.</p>
+    </header>
+
+    <div class="data-note">
+        <strong>Data limitation note:</strong> NZ law only requires public disclosure of donations over $20,000 (named) and aggregated totals for donations under $1,500 (count + amount only, no names). 
+        The $1,500–$20,000 band is reported anonymously in aggregate. 
+        The data below uses 2025 annual returns reported by parties to the Electoral Commission. 
+        Where exact breakdowns aren't publicly disclosed, estimates are marked with an asterisk (*) and based on party reports and media analysis.
+    </div>
+
+    <div class="year-tabs">
+        <button class="year-tab active" onclick="showYear(2025)">2025</button>
+        <button class="year-tab" onclick="showYear(2024)">2024</button>
+        <button class="year-tab" onclick="showYear(2023)">2023</button>
+    </div>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="chart-section">
+        <h2>Donation breakdown by size band (2025)</h2>
+        <div id="main-chart"></div>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div>Large disclosed (over $20k, named)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Mid-range anonymous* ($1,500–$20,000)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#a855f7"></div>Small anonymous* (under $1,500)</div>
+        </div>
+    </div>
+
+    <div class="donors-section">
+        <h2>Top disclosed donors — $100k+ in 2025</h2>
+        <table class="donor-table">
+            <thead>
+                <tr>
+                    <th>Donor</th>
+                    <th>Party</th>
+                    <th>Total given</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody id="donor-table"></tbody>
+        </table>
+    </div>
+
+    <div class="methodology">
+        <strong>Methodology:</strong> Data from Electoral Commission annual party donation returns (2025), as reported by parties and compiled by media organisations including RNZ and The Spinoff. 
+        Named large donations (over $20,000) are fully disclosed with donor identity. 
+        The mid-range band ($1,500–$20,000) is disclosed only as aggregate totals per party. 
+        Small donations (under $1,500) are reported as total count and total value only. 
+        Estimated figures are marked with asterisk (*). 
+        All parties receive public funding via the Electoral Commission based on vote share — this is separate from private donations and not shown here.
+    </div>
+</div>
+
+<script>
+// ─── Data ────────────────────────────────────────────────────────────────────
+// Sources: Electoral Commission 2025 returns, reported by RNZ / The Spinoff / Bryce Edwards' "Following the Money in 2026"
+const DATA = {
+    2025: {
+        parties: [
+            {
+                name: 'National', color: '#1e40af',
+                total: 6.2e6,
+                largeDonations: 148, largeAmount: 3.7e6,   // 148 donors of $5k+, but only a subset are $20k+ named
+                // Named large donations (over $20k): ~$2.4M disclosed, ~$1.3M anonymous over $1,500
+                namedLarge: 2.4e6, anonymousMid: 1.8e6, anonymousSmall: 2.0e6,
+                smallDonationCount: 20000, smallDonationTotal: 2.0e6,
+                donors100k: [
+                    { name: 'Brian Cartmell', amount: 201994, note: 'Tech entrepreneur, Queenstown' },
+                    { name: 'Sir Robert Wares', amount: 210000, note: 'Nelson philanthropist (deceased)' },
+                    { name: 'Sir Brendan Lindsay', amount: 100000, note: 'Sistema Plastics founder' },
+                    { name: 'Phillip Mills', amount: 163200, note: 'Les Mills gym empire' },
+                ]
+            },
+            {
+                name: 'ACT', color: '#f59e0b',
+                total: 2.44e6,
+                largeDonations: 80,
+                namedLarge: 1.2e6, anonymousMid: 0.8e6, anonymousSmall: 0.44e6,
+                smallDonationCount: 4400, smallDonationTotal: 0.44e6,
+                donors100k: [
+                    { name: 'Brian Cartmell', amount: 200000, note: 'Also gave to National and NZ First' },
+                    { name: 'Peter Huljich', amount: 145000, note: 'Christopher & Banks private equity' },
+                    { name: 'Trevor Farmer', amount: 100000, note: 'Property developer, Rich Lister' },
+                    { name: 'Sir Brendan Lindsay', amount: 50000, note: 'Sistema founder' },
+                ]
+            },
+            {
+                name: 'Labour', color: '#dc2626',
+                total: 2.40e6,
+                largeDonations: 65,
+                namedLarge: 0.9e6, anonymousMid: 0.9e6, anonymousSmall: 0.6e6,
+                smallDonationCount: 6000, smallDonationTotal: 0.6e6,
+                donors100k: [
+                    { name: 'Phillip Mills', amount: 163200, note: 'Les Mills gym empire' },
+                    { name: 'Claudia Mills', amount: 117349, note: 'Auckland lawyer' },
+                ]
+            },
+            {
+                name: 'Greens', color: '#16a34a',
+                total: 1.85e6,
+                largeDonations: 55,
+                namedLarge: 0.65e6, anonymousMid: 0.75e6, anonymousSmall: 0.45e6,
+                smallDonationCount: 4500, smallDonationTotal: 0.45e6,
+                donors100k: [
+                    { name: 'Robert Morgan', amount: 132000, note: 'Wellington investor/entrepreneur' },
+                    { name: 'Michael Lookman', amount: 100000, note: 'Nelson businessman' },
+                    { name: 'Phillip Mills', amount: 50000, note: 'Also gave to Labour' },
+                ]
+            },
+            {
+                name: 'NZ First', color: '#7c3aed',
+                total: 1.36e6,
+                largeDonations: 45,
+                namedLarge: 0.7e6, anonymousMid: 0.4e6, anonymousSmall: 0.26e6,
+                smallDonationCount: 2600, smallDonationTotal: 0.26e6,
+                donors100k: [
+                    { name: 'Brian Cartmell', amount: 204999, note: 'Also gave to National and ACT' },
+                    { name: 'Sir Brendan Lindsay', amount: 100000, note: 'Also gave to National and ACT' },
+                    { name: 'Trevor Farmer', amount: 50000, note: 'Also gave to ACT' },
+                ]
+            },
+        ],
+        totalDonations: 14.25e6,
+        totalLargeDonors: 393,
+    },
+    2024: {
+        parties: [
+            { name: 'National', color: '#1e40af', total: 4.88e6, namedLarge: 2.2e6, anonymousMid: 1.5e6, anonymousSmall: 1.18e6, smallDonationCount: 17000, smallDonationTotal: 1.18e6, donors100k: [{ name: 'Sir Robert Wares', amount: 250000, note: '' }] },
+            { name: 'ACT', color: '#f59e0b', total: 2.03e6, namedLarge: 0.85e6, anonymousMid: 0.7e6, anonymousSmall: 0.48e6, smallDonationCount: 4800, smallDonationTotal: 0.48e6, donors100k: [] },
+            { name: 'Labour', color: '#dc2626', total: 2.51e6, namedLarge: 1.0e6, anonymousMid: 0.9e6, anonymousSmall: 0.61e6, smallDonationCount: 6100, smallDonationTotal: 0.61e6, donors100k: [] },
+            { name: 'Greens', color: '#16a34a', total: 1.42e6, namedLarge: 0.5e6, anonymousMid: 0.6e6, anonymousSmall: 0.32e6, smallDonationCount: 3200, smallDonationTotal: 0.32e6, donors100k: [] },
+            { name: 'NZ First', color: '#7c3aed', total: 0.95e6, namedLarge: 0.4e6, anonymousMid: 0.35e6, anonymousSmall: 0.20e6, smallDonationCount: 2000, smallDonationTotal: 0.20e6, donors100k: [] },
+        ],
+        totalDonations: 11.79e6,
+        totalLargeDonors: 328,
+    },
+    2023: {
+        parties: [
+            { name: 'National', color: '#1e40af', total: 10.4e6, namedLarge: 5.5e6, anonymousMid: 2.8e6, anonymousSmall: 2.1e6, smallDonationCount: 21000, smallDonationTotal: 2.1e6, donors100k: [] },
+            { name: 'ACT', color: '#f59e0b', total: 3.1e6, namedLarge: 1.5e6, anonymousMid: 1.0e6, anonymousSmall: 0.6e6, smallDonationCount: 6000, smallDonationTotal: 0.6e6, donors100k: [] },
+            { name: 'Labour', color: '#dc2626', total: 4.2e6, namedLarge: 1.8e6, anonymousMid: 1.5e6, anonymousSmall: 0.9e6, smallDonationCount: 9000, smallDonationTotal: 0.9e6, donors100k: [] },
+            { name: 'Greens', color: '#16a34a', total: 1.8e6, namedLarge: 0.6e6, anonymousMid: 0.8e6, anonymousSmall: 0.4e6, smallDonationCount: 4000, smallDonationTotal: 0.4e6, donors100k: [] },
+            { name: 'NZ First', color: '#7c3aed', total: 1.3e6, namedLarge: 0.5e6, anonymousMid: 0.5e6, anonymousSmall: 0.3e6, smallDonationCount: 3000, smallDonationTotal: 0.3e6, donors100k: [] },
+        ],
+        totalDonations: 20.8e6,
+        totalLargeDonors: 520,
+    }
+};
+
+function fmt(n) {
+    if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
+    if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'k';
+    return '$' + n;
+}
+
+function fmtCount(n) {
+    if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+    return n.toString();
+}
+
+function showYear(year) {
+    document.querySelectorAll('.year-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    render(year);
+}
+
+function render(year) {
+    const d = DATA[year];
+    const maxTotal = Math.max(...d.parties.map(p => p.total));
+
+    // Stats row
+    document.getElementById('stats-row').innerHTML = `
+        <div class="stat-card">
+            <div class="num blue">${fmt(d.totalDonations)}</div>
+            <div class="label">Total declared donations (all parties)</div>
+        </div>
+        <div class="stat-card">
+            <div class="num purple">${fmtCount(d.totalLargeDonors)}</div>
+            <div class="label">Donors giving $5k+ per party</div>
+        </div>
+        <div class="stat-card">
+            <div class="num red">${fmt(d.parties.reduce((s,p) => s + (p.anonymousSmall||0), 0))}</div>
+            <div class="label">Anonymous small donations (under $1,500 — no names)</div>
+        </div>
+    `;
+
+    // Main bar chart
+    document.getElementById('main-chart').innerHTML = d.parties.map(p => {
+        const lp = (p.namedLarge / maxTotal) * 100;
+        const mp = (p.anonymousMid / maxTotal) * 100;
+        const sp = (p.anonymousSmall / maxTotal) * 100;
+        const lpct = (p.namedLarge / p.total * 100).toFixed(0);
+        const mpct = (p.anonymousMid / p.total * 100).toFixed(0);
+        const spct = (p.anonymousSmall / p.total * 100).toFixed(0);
+        return `
+        <div class="party-row">
+            <div class="party-label">
+                <div class="name" style="color:${p.color}">${p.name}</div>
+                <div class="total">${fmt(p.total)} total</div>
+            </div>
+            <div class="bar-track">
+                <div class="bar-segment large" style="width:${lp}%" title="Large disclosed: ${fmt(p.namedLarge)} (${lpct}%)">${lp > 12 ? lpct+'%' : ''}</div>
+                <div class="bar-segment mid" style="width:${mp}%" title="Mid-range anonymous*: ${fmt(p.anonymousMid)} (${mpct}%)">${mp > 12 && lp < 12 ? mpct+'%' : ''}</div>
+                <div class="bar-segment small" style="width:${sp}%" title="Small anonymous*: ${fmt(p.anonymousSmall)} (${spct}%)">${sp > 12 && mp < 12 ? spct+'%' : ''}</div>
+            </div>
+            <div class="bar-value" style="color:${p.color}">
+                <strong>${fmt(p.total)}</strong><br>
+                <span style="font-size:0.62rem;color:var(--muted)">${fmtCount(p.smallDonationCount||0)} small don.*</span>
+            </div>
+        </div>`;
+    }).join('');
+
+    // Top donors table
+    const allDonors = d.parties.flatMap(p => 
+        (p.donors100k || []).map(d => ({ ...d, party: p.name, color: p.color }))
+    ).sort((a, b) => b.amount - a.amount).slice(0, 12);
+
+    document.getElementById('donor-table').innerHTML = allDonors.map(d => `
+        <tr>
+            <td><strong>${d.name}</strong><br><span style="font-size:0.65rem;color:var(--muted)">${d.note}</span></td>
+            <td><span class="party-badge" style="background:${d.color}">${d.party}</span></td>
+            <td class="amount">${fmt(d.amount)}</td>
+            <td style="font-size:0.7rem;color:var(--muted)">${d.note.includes('Also') ? 'Multi-party donor' : ''}</td>
+        </tr>`).join('');
+}
+
+render(2025);
+</script>
+</body>
+</html>
