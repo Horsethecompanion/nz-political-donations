@@ -29,10 +29,11 @@
         .data-note { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1.1rem; margin-bottom: 1.5rem; font-size: 0.78rem; color: var(--muted); border-left: 3px solid var(--act); }
         .data-note strong { color: var(--text); }
 
-        .year-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+        .year-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
         .year-tab { padding: 8px 16px; background: var(--surface); border: 2px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
         .year-tab.active { background: var(--national); border-color: var(--national); color: white; }
         .year-tab:hover { border-color: var(--muted); color: var(--text); }
+        .year-tab .badge { font-size: 0.6rem; background: var(--act); color: #1a1200; padding: 1px 5px; border-radius: 4px; margin-left: 5px; font-weight: 700; vertical-align: middle; }
 
         /* Main chart */
         .chart-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.3rem; margin-bottom: 1.5rem; }
@@ -72,6 +73,9 @@
         .donor-table .party-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; color: white; }
         .donor-table .amount { font-weight: 800; color: var(--text); text-align: right; }
 
+        .partial-banner { background: var(--surface2); border: 1px solid var(--act); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 1rem; font-size: 0.76rem; color: var(--text); line-height: 1.6; }
+        .partial-banner strong { color: var(--act); }
+
         /* Methodology */
         .methodology { font-size: 0.72rem; color: var(--muted); margin-top: 1.5rem; line-height: 1.6; }
         .methodology strong { color: var(--text); }
@@ -91,13 +95,12 @@
     </header>
 
     <div class="data-note">
-        <strong>Data limitation note:</strong> NZ law only requires public disclosure of donations over $20,000 (named) and aggregated totals for donations under $1,500 (count + amount only, no names). 
-        The $1,500–$20,000 band is reported anonymously in aggregate. 
-        The data below uses 2025 annual returns reported by parties to the Electoral Commission. 
-        Where exact breakdowns aren't publicly disclosed, estimates are marked with an asterisk (*) and based on party reports and media analysis.
+        <strong>Data limitation note:</strong> Since the 2023 electoral reforms, parties must publicly name any donor giving more than $5,000 in a calendar year (raised to $6,000 from 1 January 2026). Non‑anonymous donations between $1,500 and that threshold are disclosed only as an aggregate count and value, with no names. True anonymous donations are capped at $1,500. Separately, in an election year, any single donation of $20,000 or more must be disclosed within 20 days — well before the full annual return — which is the only window we have into 2026 so far.
+        The 2023–2025 tabs use full annual returns filed with the Electoral Commission. Where an exact size-band split isn't publicly itemised, the large/mid/small breakdown shown is estimated from known proportions and marked with an asterisk (*); total party figures and named donors are exact.
     </div>
 
     <div class="year-tabs">
+        <button class="year-tab" onclick="showYear(2026)">2026<span class="badge">SO FAR</span></button>
         <button class="year-tab active" onclick="showYear(2025)">2025</button>
         <button class="year-tab" onclick="showYear(2024)">2024</button>
         <button class="year-tab" onclick="showYear(2023)">2023</button>
@@ -106,17 +109,17 @@
     <div class="stats-row" id="stats-row"></div>
 
     <div class="chart-section">
-        <h2>Donation breakdown by size band (2025)</h2>
+        <h2 id="chart-heading">Donation breakdown by size band (2025)</h2>
         <div id="main-chart"></div>
-        <div class="legend">
-            <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div>Large disclosed (over $20k, named)</div>
-            <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Mid-range anonymous* ($1,500–$20,000)</div>
-            <div class="legend-item"><div class="legend-dot" style="background:#a855f7"></div>Small anonymous* (under $1,500)</div>
+        <div class="legend" id="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div>Large disclosed (named, over threshold)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Non-anonymous, unnamed* ($1,500–threshold)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#a855f7"></div>Anonymous* (under $1,500)</div>
         </div>
     </div>
 
     <div class="donors-section">
-        <h2>Top disclosed donors — $100k+ in 2025</h2>
+        <h2 id="donors-heading">Top disclosed donors — $100k+ in 2025</h2>
         <table class="donor-table">
             <thead>
                 <tr>
@@ -130,66 +133,106 @@
         </table>
     </div>
 
-    <div class="methodology">
-        <strong>Methodology:</strong> Data from Electoral Commission annual party donation returns (2025), as reported by parties and compiled by media organisations including RNZ and The Spinoff. 
-        Named large donations (over $20,000) are fully disclosed with donor identity. 
-        The mid-range band ($1,500–$20,000) is disclosed only as aggregate totals per party. 
-        Small donations (under $1,500) are reported as total count and total value only. 
-        Estimated figures are marked with asterisk (*). 
+    <div class="methodology" id="methodology">
+        <strong>Methodology:</strong> Data from Electoral Commission annual party donation returns, cross-checked against reporting by RNZ, NZ Herald, The Spinoff and the Democracy Project (Bryce Edwards).
+        Named large donations (over the $5,000/$6,000 threshold) are fully disclosed with donor identity.
+        The $1,500–threshold band is disclosed only as an aggregate total per party, with no names.
+        Donations under $1,500 are reported as total count and total value only.
+        Estimated figures are marked with asterisk (*).
         All parties receive public funding via the Electoral Commission based on vote share — this is separate from private donations and not shown here.
     </div>
 </div>
 
 <script>
 // ─── Data ────────────────────────────────────────────────────────────────────
-// Sources: Electoral Commission 2025 returns, reported by RNZ / The Spinoff / Bryce Edwards' "Following the Money in 2026"
+// Sources: Electoral Commission annual returns; RNZ, NZ Herald, The Spinoff, Democracy Project
+// (Bryce Edwards) and Newswire NZ coverage of the 2025 returns (released 7 May 2026) and the
+// in-progress 2026 election-year $20k+ real-time disclosures.
 const DATA = {
+    2026: {
+        partial: true,
+        asOf: 'named $20,000+ donations disclosed to the Electoral Commission, 16 Jan – 10 Aug 2026 (via Newsroom\u2019s running tracker) — the full 2026 annual return isn\u2019t due until 30 April 2027',
+        partyTotals: [
+            { party: 'ACT', amount: 1732163, color: '#f59e0b' },
+            { party: 'National', amount: 1303824, color: '#1e40af' },
+            { party: 'NZ First', amount: 573000, color: '#7c3aed' },
+            { party: 'Opportunity', amount: 491660, color: '#06b6d4' },
+            { party: 'Labour', amount: 427791, color: '#dc2626' },
+            { party: 'Greens', amount: 343194, color: '#16a34a' },
+            { party: 'Te P\u0101ti M\u0101ori', amount: 40000, color: '#f43f5e' },
+        ],
+        totalNamed: 4911632,
+        donationCount: 91,
+        namedDonations: [
+            { name: 'Rank Group Limited', party: 'National', color: '#1e40af', amount: 250000, note: 'Reported 5-Aug-26 — also gave $100k to ACT, $350k total across parties this cycle' },
+            { name: 'Estate of Murray George Jones', party: 'Labour', color: '#dc2626', amount: 219178, note: 'Reported 12-Jun-26' },
+            { name: 'Nicholas Mowbray', party: 'ACT', color: '#f59e0b', amount: 200000, note: 'Zuru toy company founder — given in 2 instalments (29-Apr-26, 12-Feb-26)' },
+            { name: 'Alan Wilderland', party: 'Opportunity', color: '#06b6d4', amount: 180000, note: 'Given in multiple instalments through 2026' },
+            { name: 'Sir Peter Vela', party: 'NZ First', color: '#7c3aed', amount: 150000, note: 'Reported 27-Apr-26 — also gave $50k to ACT, $200k total across parties this cycle' },
+            { name: 'Phillip Mills', party: 'Opportunity', color: '#06b6d4', amount: 100000, note: 'Les Mills gym empire — given in 2 instalments; also gave $100k to Labour and $50k to Greens, $250k total across parties this cycle' },
+            { name: 'Phillip Mills', party: 'Labour', color: '#dc2626', amount: 100000, note: 'Reported 25-Mar-26 — see note above, $250k total across parties this cycle' },
+            { name: 'Phillip Mills', party: 'Greens', color: '#16a34a', amount: 50000, note: 'Reported 7-Apr-26 — see note above, $250k total across parties this cycle' },
+            { name: 'GMP Environmental Limited', party: 'National', color: '#1e40af', amount: 100000, note: 'Split evenly across National, ACT and NZ First — $300k total, none of it in 2025' },
+            { name: 'GMP Environmental Limited', party: 'ACT', color: '#f59e0b', amount: 100000, note: 'See note above — $300k total across three coalition parties' },
+            { name: 'GMP Environmental Limited', party: 'NZ First', color: '#7c3aed', amount: 100000, note: 'See note above — $300k total across three coalition parties' },
+            { name: 'Michael Grant Sullivan', party: 'National', color: '#1e40af', amount: 100000, note: 'Also gave $50k to ACT and $50k to NZ First — $200k total across three coalition parties' },
+            { name: 'Brian Cartmell', party: 'Opportunity', color: '#06b6d4', amount: 100000, note: 'Reported 9-Mar-26 — the tech entrepreneur who topped up National, ACT and NZ First in 2025' },
+            { name: 'Sir Brendan and Lady Jo Lindsay', party: 'NZ First', color: '#7c3aed', amount: 100000, note: 'Sistema Plastics founder — reported 27-Apr-26' },
+            { name: 'Stewart Capital Partners Limited', party: 'National', color: '#1e40af', amount: 100000, note: 'Reported 6-May-26' },
+            { name: 'Murray Chandler', party: 'ACT', color: '#f59e0b', amount: 100000, note: 'Reported 22-Jun-26' },
+            { name: 'John Harrison', party: 'ACT', color: '#f59e0b', amount: 100000, note: 'Reported 27-May-26' },
+            { name: 'Van Den Brink Karaka Limited', party: 'ACT', color: '#f59e0b', amount: 100000, note: 'Reported 13-Feb-26' },
+            { name: 'Bayley Corporation Limited', party: 'National', color: '#1e40af', amount: 100000, note: 'Reported 5-Aug-26' },
+            { name: 'Stephen West', party: 'Greens', color: '#16a34a', amount: 100000, note: 'Reported 15-Jul-26' },
+            { name: 'Claudia Elliott', party: 'Labour', color: '#dc2626', amount: 60000, note: 'Auckland lawyer — reported 5-May-26, topping up 2025\u2019s $117,349' },
+            { name: 'Colin and Dale Armer', party: 'National', color: '#1e40af', amount: 60000, note: 'Reported 5-Aug-26' },
+        ],
+        otherNotable: 'This is the top ~20 individual disclosures of 91 total. Several major donors spread money across multiple coalition parties this cycle — GMP Environmental ($300k across National/ACT/NZ First), Michael Sullivan ($200k across the same three) and Phillip Mills ($250k across Opportunity/Labour/Greens) are the clearest examples.',
+    },
     2025: {
         parties: [
             {
                 name: 'National', color: '#1e40af',
-                total: 6.2e6,
-                largeDonations: 148, largeAmount: 3.7e6,   // 148 donors of $5k+, but only a subset are $20k+ named
-                // Named large donations (over $20k): ~$2.4M disclosed, ~$1.3M anonymous over $1,500
-                namedLarge: 2.4e6, anonymousMid: 1.8e6, anonymousSmall: 2.0e6,
-                smallDonationCount: 20000, smallDonationTotal: 2.0e6,
+                total: 6275234,
+                largeDonations: 148,
+                namedLarge: 2428846, anonymousMid: 1821634, anonymousSmall: 2024754,
+                smallDonationCount: 20000, smallDonationTotal: 2024754,
                 donors100k: [
-                    { name: 'Brian Cartmell', amount: 201994, note: 'Tech entrepreneur, Queenstown' },
-                    { name: 'Sir Robert Wares', amount: 210000, note: 'Nelson philanthropist (deceased)' },
+                    { name: 'Sir Robert Wares', amount: 210000, note: 'Nelson philanthropist, donated Feb 2025, died Mar 2025' },
+                    { name: 'Brian Cartmell', amount: 201994, note: 'Queenstown tech entrepreneur, given in 3 amounts' },
                     { name: 'Sir Brendan Lindsay', amount: 100000, note: 'Sistema Plastics founder' },
-                    { name: 'Phillip Mills', amount: 163200, note: 'Les Mills gym empire' },
                 ]
             },
             {
                 name: 'ACT', color: '#f59e0b',
-                total: 2.44e6,
+                total: 2445226,
                 largeDonations: 80,
-                namedLarge: 1.2e6, anonymousMid: 0.8e6, anonymousSmall: 0.44e6,
-                smallDonationCount: 4400, smallDonationTotal: 0.44e6,
+                namedLarge: 1202392, anonymousMid: 801595, anonymousSmall: 441239,
+                smallDonationCount: 4400, smallDonationTotal: 441239,
                 donors100k: [
                     { name: 'Brian Cartmell', amount: 200000, note: 'Also gave to National and NZ First' },
-                    { name: 'Peter Huljich', amount: 145000, note: 'Christopher & Banks private equity' },
+                    { name: 'Christopher & Banks (Huljich family)', amount: 145000, note: 'Peter Huljich private equity vehicle' },
                     { name: 'Trevor Farmer', amount: 100000, note: 'Property developer, Rich Lister' },
                     { name: 'Sir Brendan Lindsay', amount: 50000, note: 'Sistema founder' },
                 ]
             },
             {
                 name: 'Labour', color: '#dc2626',
-                total: 2.40e6,
+                total: 2403242,
                 largeDonations: 65,
-                namedLarge: 0.9e6, anonymousMid: 0.9e6, anonymousSmall: 0.6e6,
-                smallDonationCount: 6000, smallDonationTotal: 0.6e6,
+                namedLarge: 901216, anonymousMid: 901216, anonymousSmall: 600811,
+                smallDonationCount: 6000, smallDonationTotal: 600811,
                 donors100k: [
                     { name: 'Phillip Mills', amount: 163200, note: 'Les Mills gym empire' },
-                    { name: 'Claudia Mills', amount: 117349, note: 'Auckland lawyer' },
+                    { name: 'Claudia Elliott', amount: 117349, note: 'Auckland lawyer' },
                 ]
             },
             {
                 name: 'Greens', color: '#16a34a',
-                total: 1.85e6,
+                total: 1848679,
                 largeDonations: 55,
-                namedLarge: 0.65e6, anonymousMid: 0.75e6, anonymousSmall: 0.45e6,
-                smallDonationCount: 4500, smallDonationTotal: 0.45e6,
+                namedLarge: 649613, anonymousMid: 749555, anonymousSmall: 449511,
+                smallDonationCount: 4500, smallDonationTotal: 449511,
                 donors100k: [
                     { name: 'Robert Morgan', amount: 132000, note: 'Wellington investor/entrepreneur' },
                     { name: 'Michael Lookman', amount: 100000, note: 'Nelson businessman' },
@@ -198,64 +241,99 @@ const DATA = {
             },
             {
                 name: 'NZ First', color: '#7c3aed',
-                total: 1.36e6,
+                total: 1360272,
                 largeDonations: 45,
-                namedLarge: 0.7e6, anonymousMid: 0.4e6, anonymousSmall: 0.26e6,
-                smallDonationCount: 2600, smallDonationTotal: 0.26e6,
+                namedLarge: 700244, anonymousMid: 400152, anonymousSmall: 260076,
+                smallDonationCount: 2600, smallDonationTotal: 260076,
                 donors100k: [
                     { name: 'Brian Cartmell', amount: 204999, note: 'Also gave to National and ACT' },
+                    { name: 'Dorothy Jones', amount: 131318, note: 'Partner of minister Shane Jones, party board member' },
                     { name: 'Sir Brendan Lindsay', amount: 100000, note: 'Also gave to National and ACT' },
                     { name: 'Trevor Farmer', amount: 50000, note: 'Also gave to ACT' },
                 ]
             },
+            {
+                name: 'Opportunity', color: '#06b6d4',
+                total: 179401,
+                largeDonations: null,
+                namedLarge: 80730, anonymousMid: 53820, anonymousSmall: 44851,
+                smallDonationCount: null, smallDonationTotal: 44851,
+                donors100k: []
+            },
+            {
+                name: 'Te Pāti Māori', color: '#f43f5e',
+                total: 141986,
+                largeDonations: null,
+                namedLarge: 63894, anonymousMid: 42596, anonymousSmall: 35496,
+                smallDonationCount: null, smallDonationTotal: 35496,
+                donors100k: []
+            },
         ],
-        totalDonations: 14.25e6,
-        totalLargeDonors: 393,
+        totalDonations: 14700000,
+        note: 'Includes ~$14.65M across the seven parties shown, plus a further ~$30–50k combined across three minor parties (Animal Justice, Women\u2019s Rights, Conservative), each of which declared under $13,000.',
     },
     2024: {
         parties: [
-            { name: 'National', color: '#1e40af', total: 4.88e6, namedLarge: 2.2e6, anonymousMid: 1.5e6, anonymousSmall: 1.18e6, smallDonationCount: 17000, smallDonationTotal: 1.18e6, donors100k: [{ name: 'Sir Robert Wares', amount: 250000, note: '' }] },
-            { name: 'ACT', color: '#f59e0b', total: 2.03e6, namedLarge: 0.85e6, anonymousMid: 0.7e6, anonymousSmall: 0.48e6, smallDonationCount: 4800, smallDonationTotal: 0.48e6, donors100k: [] },
-            { name: 'Labour', color: '#dc2626', total: 2.51e6, namedLarge: 1.0e6, anonymousMid: 0.9e6, anonymousSmall: 0.61e6, smallDonationCount: 6100, smallDonationTotal: 0.61e6, donors100k: [] },
-            { name: 'Greens', color: '#16a34a', total: 1.42e6, namedLarge: 0.5e6, anonymousMid: 0.6e6, anonymousSmall: 0.32e6, smallDonationCount: 3200, smallDonationTotal: 0.32e6, donors100k: [] },
-            { name: 'NZ First', color: '#7c3aed', total: 0.95e6, namedLarge: 0.4e6, anonymousMid: 0.35e6, anonymousSmall: 0.20e6, smallDonationCount: 2000, smallDonationTotal: 0.20e6, donors100k: [] },
+            { name: 'National', color: '#1e40af', total: 4889538, namedLarge: 1892770, anonymousMid: 1419967, anonymousSmall: 1576801, smallDonationCount: null, smallDonationTotal: 1576801,
+              donors100k: [ { name: 'Sir Robert Wares', amount: 345000, note: '$220k solo + $125k jointly with wife Irina; Nelson philanthropist' } ] },
+            { name: 'ACT', color: '#f59e0b', total: 1463445, namedLarge: 719724, anonymousMid: 479978, anonymousSmall: 263743, smallDonationCount: null, smallDonationTotal: 263743,
+              donors100k: [ { name: 'Nicholas Mowbray', amount: 100000, note: 'Zuru toy company founder' } ] },
+            { name: 'Labour', color: '#dc2626', total: 1627714, namedLarge: 610393, anonymousMid: 610393, anonymousSmall: 406928, smallDonationCount: null, smallDonationTotal: 406928, donors100k: [] },
+            { name: 'Greens', color: '#16a34a', total: 1588680, namedLarge: 558249, anonymousMid: 644146, anonymousSmall: 386285, smallDonationCount: null, smallDonationTotal: 386285, donors100k: [] },
+            { name: 'NZ First', color: '#7c3aed', total: 758774, namedLarge: 390596, anonymousMid: 223167, anonymousSmall: 145011, smallDonationCount: null, smallDonationTotal: 145011, donors100k: [] },
         ],
-        totalDonations: 11.79e6,
-        totalLargeDonors: 328,
+        totalDonations: 10328151,
+        note: 'NZ First also received a separate $119,000 loan from Dorothy (Dot) Jones in 2024 — a loan, not a donation, so not counted in the totals above.',
     },
     2023: {
         parties: [
-            { name: 'National', color: '#1e40af', total: 10.4e6, namedLarge: 5.5e6, anonymousMid: 2.8e6, anonymousSmall: 2.1e6, smallDonationCount: 21000, smallDonationTotal: 2.1e6, donors100k: [] },
-            { name: 'ACT', color: '#f59e0b', total: 3.1e6, namedLarge: 1.5e6, anonymousMid: 1.0e6, anonymousSmall: 0.6e6, smallDonationCount: 6000, smallDonationTotal: 0.6e6, donors100k: [] },
-            { name: 'Labour', color: '#dc2626', total: 4.2e6, namedLarge: 1.8e6, anonymousMid: 1.5e6, anonymousSmall: 0.9e6, smallDonationCount: 9000, smallDonationTotal: 0.9e6, donors100k: [] },
-            { name: 'Greens', color: '#16a34a', total: 1.8e6, namedLarge: 0.6e6, anonymousMid: 0.8e6, anonymousSmall: 0.4e6, smallDonationCount: 4000, smallDonationTotal: 0.4e6, donors100k: [] },
-            { name: 'NZ First', color: '#7c3aed', total: 1.3e6, namedLarge: 0.5e6, anonymousMid: 0.5e6, anonymousSmall: 0.3e6, smallDonationCount: 3000, smallDonationTotal: 0.3e6, donors100k: [] },
+            { name: 'National', color: '#1e40af', total: 10400000, namedLarge: 4160000, anonymousMid: 3120000, anonymousSmall: 3120000, smallDonationCount: 43999, smallDonationTotal: 3120000, donors100k: [] },
+            { name: 'ACT', color: '#f59e0b', total: 4300000, namedLarge: 2116000, anonymousMid: 1419000, anonymousSmall: 765000, smallDonationCount: 7163, smallDonationTotal: 765000, donors100k: [] },
+            { name: 'Labour', color: '#dc2626', total: 4800000, namedLarge: 1800000, anonymousMid: 1800000, anonymousSmall: 1200000, smallDonationCount: 53576, smallDonationTotal: 1200000, donors100k: [] },
+            { name: 'Greens', color: '#16a34a', total: 3300000, namedLarge: 1155000, anonymousMid: 1336500, anonymousSmall: 808500, smallDonationCount: 33954, smallDonationTotal: 808500,
+              donors100k: [ { name: 'Weft (South Island knitting company)', amount: 100000, note: 'Corporate donor' } ] },
+            { name: 'NZ First', color: '#7c3aed', total: 1800000, namedLarge: 927000, anonymousMid: 529200, anonymousSmall: 343800, smallDonationCount: 2235, smallDonationTotal: 343800, donors100k: [] },
+            { name: 'Te Pāti Māori', color: '#f43f5e', total: 161000, namedLarge: 72450, anonymousMid: 48300, anonymousSmall: 40250, smallDonationCount: null, smallDonationTotal: 40250,
+              donors100k: [ { name: 'John Tamihere', amount: 50000, note: 'Te Pāti Māori president — under the $100k table cutoff but still the party\u2019s largest single donor' } ] },
         ],
-        totalDonations: 20.8e6,
-        totalLargeDonors: 520,
+        totalDonations: 24761000,
+        note: 'Topline party figures for 2023 vary slightly (by roughly $100–200k) between NZ Herald, Newsroom and Press coverage of the same Electoral Commission return; figures above use NZ Herald\u2019s reporting. Six parliamentary parties together declared close to $25M — the biggest annual total on record at the time.',
     }
 };
 
 function fmt(n) {
-    if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
-    if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'k';
+    if (n === null || n === undefined) return '—';
+    if (Math.abs(n) >= 1e6) return '$' + (n/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M';
+    if (Math.abs(n) >= 1000) return '$' + (n/1000).toFixed(0) + 'k';
     return '$' + n;
 }
 
 function fmtCount(n) {
+    if (n === null || n === undefined) return '—';
     if (n >= 1000) return (n/1000).toFixed(1) + 'k';
     return n.toString();
 }
 
 function showYear(year) {
     document.querySelectorAll('.year-tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    event.target.closest('.year-tab').classList.add('active');
     render(year);
 }
 
 function render(year) {
     const d = DATA[year];
+
+    if (d.partial) {
+        renderPartialYear(year, d);
+        return;
+    }
+
+    document.getElementById('legend').style.display = 'flex';
+    document.getElementById('chart-heading').textContent = `Donation breakdown by size band (${year})`;
+    document.getElementById('donors-heading').textContent = `Top disclosed donors — $100k+ in ${year}`;
+
     const maxTotal = Math.max(...d.parties.map(p => p.total));
+    const hundredKCount = d.parties.reduce((s, p) => s + (p.donors100k || []).length, 0);
 
     // Stats row
     document.getElementById('stats-row').innerHTML = `
@@ -264,12 +342,12 @@ function render(year) {
             <div class="label">Total declared donations (all parties)</div>
         </div>
         <div class="stat-card">
-            <div class="num purple">${fmtCount(d.totalLargeDonors)}</div>
-            <div class="label">Donors giving $5k+ per party</div>
+            <div class="num purple">${hundredKCount}</div>
+            <div class="label">Individual donations of $100k or more</div>
         </div>
         <div class="stat-card">
             <div class="num red">${fmt(d.parties.reduce((s,p) => s + (p.anonymousSmall||0), 0))}</div>
-            <div class="label">Anonymous small donations (under $1,500 — no names)</div>
+            <div class="label">Small/anonymous band* (under $1,500)</div>
         </div>
     `;
 
@@ -289,28 +367,88 @@ function render(year) {
             </div>
             <div class="bar-track">
                 <div class="bar-segment large" style="width:${lp}%" title="Large disclosed: ${fmt(p.namedLarge)} (${lpct}%)">${lp > 12 ? lpct+'%' : ''}</div>
-                <div class="bar-segment mid" style="width:${mp}%" title="Mid-range anonymous*: ${fmt(p.anonymousMid)} (${mpct}%)">${mp > 12 && lp < 12 ? mpct+'%' : ''}</div>
-                <div class="bar-segment small" style="width:${sp}%" title="Small anonymous*: ${fmt(p.anonymousSmall)} (${spct}%)">${sp > 12 && mp < 12 ? spct+'%' : ''}</div>
+                <div class="bar-segment mid" style="width:${mp}%" title="Mid-range, unnamed*: ${fmt(p.anonymousMid)} (${mpct}%)">${mp > 12 && lp < 12 ? mpct+'%' : ''}</div>
+                <div class="bar-segment small" style="width:${sp}%" title="Anonymous*: ${fmt(p.anonymousSmall)} (${spct}%)">${sp > 12 && mp < 12 ? spct+'%' : ''}</div>
             </div>
             <div class="bar-value" style="color:${p.color}">
                 <strong>${fmt(p.total)}</strong><br>
-                <span style="font-size:0.62rem;color:var(--muted)">${fmtCount(p.smallDonationCount||0)} small don.*</span>
+                <span style="font-size:0.62rem;color:var(--muted)">${p.smallDonationCount ? fmtCount(p.smallDonationCount)+' small don.*' : ''}</span>
             </div>
         </div>`;
     }).join('');
 
     // Top donors table
-    const allDonors = d.parties.flatMap(p => 
-        (p.donors100k || []).map(d => ({ ...d, party: p.name, color: p.color }))
-    ).sort((a, b) => b.amount - a.amount).slice(0, 12);
+    const allDonors = d.parties.flatMap(p =>
+        (p.donors100k || []).map(don => ({ ...don, party: p.name, color: p.color }))
+    ).sort((a, b) => b.amount - a.amount).slice(0, 14);
 
-    document.getElementById('donor-table').innerHTML = allDonors.map(d => `
+    document.getElementById('donor-table').innerHTML = allDonors.length ? allDonors.map(don => `
         <tr>
-            <td><strong>${d.name}</strong><br><span style="font-size:0.65rem;color:var(--muted)">${d.note}</span></td>
-            <td><span class="party-badge" style="background:${d.color}">${d.party}</span></td>
-            <td class="amount">${fmt(d.amount)}</td>
-            <td style="font-size:0.7rem;color:var(--muted)">${d.note.includes('Also') ? 'Multi-party donor' : ''}</td>
+            <td><strong>${don.name}</strong><br><span style="font-size:0.65rem;color:var(--muted)">${don.note}</span></td>
+            <td><span class="party-badge" style="background:${don.color}">${don.party}</span></td>
+            <td class="amount">${fmt(don.amount)}</td>
+            <td style="font-size:0.7rem;color:var(--muted)">${don.note.includes('Also') ? 'Multi-party donor' : ''}</td>
+        </tr>`).join('') : `<tr><td colspan="4" style="color:var(--muted);padding:12px 8px;">No individual $100k+ donations have been publicly named for this year.</td></tr>`;
+
+    // Methodology note per-year
+    const noteEl = document.getElementById('methodology');
+    const base = noteEl.dataset.base || noteEl.innerHTML;
+    noteEl.dataset.base = base;
+    noteEl.innerHTML = base + (d.note ? `<br><br><strong>Note for ${year}:</strong> ${d.note}` : '');
+}
+
+function renderPartialYear(year, d) {
+    document.getElementById('legend').style.display = 'none';
+    document.getElementById('chart-heading').textContent = `Election year so far (${year}) — named $20,000+ donations only`;
+    document.getElementById('donors-heading').textContent = `Largest individual donations of $20k+ disclosed so far in ${year}`;
+
+    const maxTotal = Math.max(...d.partyTotals.map(p => p.amount));
+
+    document.getElementById('stats-row').innerHTML = `
+        <div class="stat-card">
+            <div class="num blue">${fmt(d.totalNamed)}</div>
+            <div class="label">Total named $20k+ donations disclosed so far</div>
+        </div>
+        <div class="stat-card">
+            <div class="num purple">${d.donationCount}</div>
+            <div class="label">Individual $20k+ disclosures so far</div>
+        </div>
+        <div class="stat-card">
+            <div class="num red">2027</div>
+            <div class="label">Year the full 2026 annual return is due</div>
+        </div>
+    `;
+
+    document.getElementById('main-chart').innerHTML = `
+        <div class="partial-banner">
+            <strong>Election year, mid-stream:</strong> ${year} is an election year, so only donations of $20,000 or more are public right now — disclosed within 20 days of receipt.
+            Everything below that threshold (the bulk of most parties' income in past years) won't be visible until the full annual return is filed in 2027.
+            Figures below are ${d.asOf}.
+        </div>
+        ${d.partyTotals.map(p => {
+            const pct = (p.amount / maxTotal) * 100;
+            return `
+            <div class="party-row">
+                <div class="party-label"><div class="name" style="color:${p.color}">${p.party}</div></div>
+                <div class="bar-track"><div class="bar-segment" style="width:${pct}%;background:${p.color}"></div></div>
+                <div class="bar-value" style="color:${p.color}"><strong>${fmt(p.amount)}</strong></div>
+            </div>`;
+        }).join('')}
+        ${d.otherNotable ? `<div style="font-size:0.72rem;color:var(--muted);line-height:1.6;margin-top:0.5rem;">${d.otherNotable}</div>` : ''}
+    `;
+
+    document.getElementById('donor-table').innerHTML = [...d.namedDonations].sort((a,b) => b.amount - a.amount).map(don => `
+        <tr>
+            <td><strong>${don.name}</strong><br><span style="font-size:0.65rem;color:var(--muted)">${don.note}</span></td>
+            <td><span class="party-badge" style="background:${don.color}">${don.party}</span></td>
+            <td class="amount">${fmt(don.amount)}</td>
+            <td style="font-size:0.7rem;color:var(--muted)"></td>
         </tr>`).join('');
+
+    const noteEl = document.getElementById('methodology');
+    const base = noteEl.dataset.base || noteEl.innerHTML;
+    noteEl.dataset.base = base;
+    noteEl.innerHTML = base + `<br><br><strong>Note for 2026:</strong> figures sourced from Newsroom's running tracker of Electoral Commission real-time disclosures. This tab is necessarily incomplete and will keep changing as more $20k+ donations are disclosed and, eventually, as the full return is filed in 2027.`;
 }
 
 render(2025);
